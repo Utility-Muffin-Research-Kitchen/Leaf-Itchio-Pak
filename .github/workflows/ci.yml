@@ -48,3 +48,103 @@ jobs:
       - name: Native tests
         working-directory: Leaf-Itchio-Pak
         run: make test-native
+
+  test-xylem:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Leaf-Itchio-Pak
+        uses: actions/checkout@v4
+        with:
+          path: Leaf-Itchio-Pak
+
+      - name: Read Xylem Catastrophe pin
+        id: release-lock
+        working-directory: Leaf-Itchio-Pak
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          lock = json.load(open("release-lock.json", encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"xylem_catastrophe_commit={lock['xylem_catastrophe_commit']}\n")
+          PY
+
+      - name: Checkout Xylem Catastrophe
+        uses: actions/checkout@v4
+        with:
+          repository: Utility-Muffin-Research-Kitchen/Catastrophe
+          ref: ${{ steps.release-lock.outputs.xylem_catastrophe_commit }}
+          path: Catastrophe
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.1"
+
+      - name: Install SDL development libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            libsdl2-dev \
+            libsdl2-image-dev \
+            libsdl2-ttf-dev \
+            pkg-config
+
+      - name: Build and test with xylem tag
+        working-directory: Leaf-Itchio-Pak
+        run: |
+          go build -tags "headless xylem" ./...
+          go test -count=1 -race -tags "headless xylem" ./...
+          CGO_CFLAGS="${CGO_CFLAGS:-} -I$GITHUB_WORKSPACE/Catastrophe/include" \
+            go test -count=1 -race -tags xylem ./...
+
+  package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Leaf-Itchio-Pak
+        uses: actions/checkout@v4
+        with:
+          path: Leaf-Itchio-Pak
+
+      - name: Read release lock
+        id: release-lock
+        working-directory: Leaf-Itchio-Pak
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          lock = json.load(open("release-lock.json", encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"catastrophe_commit={lock['catastrophe_commit']}\n")
+              output.write(f"mlp1_toolchain={lock['mlp1_toolchain_image']}\n")
+              output.write(f"go_image={lock['go_image']}\n")
+              output.write(f"xylem_catastrophe_commit={lock['xylem_catastrophe_commit']}\n")
+              output.write(f"xylem_toolchain={lock['xylem_toolchain_image']}\n")
+          PY
+
+      - name: Checkout pinned Catastrophe
+        uses: actions/checkout@v4
+        with:
+          repository: Utility-Muffin-Research-Kitchen/Catastrophe
+          ref: ${{ steps.release-lock.outputs.catastrophe_commit }}
+          path: Catastrophe
+
+      - name: Checkout pinned Xylem Catastrophe
+        uses: actions/checkout@v4
+        with:
+          repository: Utility-Muffin-Research-Kitchen/Catastrophe
+          ref: ${{ steps.release-lock.outputs.xylem_catastrophe_commit }}
+          path: Catastrophe-xylem
+
+      - name: Build and smoke-test all packages
+        working-directory: Leaf-Itchio-Pak
+        env:
+          MLP1_TOOLCHAIN_IMAGE: ${{ steps.release-lock.outputs.mlp1_toolchain }}
+          XYLEM_IMAGE: ${{ steps.release-lock.outputs.xylem_toolchain }}
+          GO_IMAGE: ${{ steps.release-lock.outputs.go_image }}
+          XYLEM_CATASTROPHE_DIR: ${{ github.workspace }}/Catastrophe-xylem
+        run: make package-smoke-all

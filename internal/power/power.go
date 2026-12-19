@@ -2,6 +2,7 @@ package power
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"sync/atomic"
 	"time"
@@ -48,9 +49,29 @@ func NewManager(notify func(Action)) *Manager {
 	return &Manager{notify: notify}
 }
 
+// ManagedBySystem reports whether sleep and power-off are owned by Leaf's
+// daemon on Xylem, so the app must not open KEY_POWER or invoke suspend/poweroff.
+func ManagedBySystem() bool {
+	return xylemBuild || hasXylemBoardMarker("/etc/xylem/board", "/etc/gg/board")
+}
+
+func hasXylemBoardMarker(paths ...string) bool {
+	for _, path := range paths {
+		if info, err := os.Stat(path); err == nil && !info.IsDir() {
+			return true
+		}
+	}
+	return false
+}
+
 // Start launches the background goroutine. Returns immediately.
+// On Xylem, Leaf's daemon owns the power button so this is a no-op.
 // If no power button device is found, it logs a warning and returns.
 func (m *Manager) Start() {
+	if ManagedBySystem() {
+		logger.Info("power: managed by Leaf daemon on xylem; app power handler disabled")
+		return
+	}
 	go m.run()
 }
 

@@ -54,14 +54,33 @@ require(
     f"pakrat.json author {author!r} must match pak.json author {runtime.get('author')!r}",
 )
 
+EXPECTED_PACKAGES = (
+    ("mlp1", "Itch-io.mlp1.pak.zip"),
+    ("mlp1-xylem", "Itch-io.mlp1-xylem.pak.zip"),
+    ("rgdsplus-xylem", "Itch-io.rgdsplus-xylem.pak.zip"),
+)
+
 packages = metadata.get("leaf", {}).get("packages", [])
-require(isinstance(packages, list) and len(packages) == 1, "exactly one Leaf package is required")
-package = packages[0]
-require(package.get("platform") == "mlp1", "package platform must be mlp1")
+require(
+    isinstance(packages, list) and len(packages) == len(EXPECTED_PACKAGES),
+    f"expected {len(EXPECTED_PACKAGES)} Leaf packages",
+)
 version = runtime.get("pak_version")
 require(isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version) is not None,
         "pak.json pak_version must be X.Y.Z")
-require(package.get("version") == version, "Pak Rat and runtime versions must agree")
+for package, (platform, artifact_name) in zip(packages, EXPECTED_PACKAGES):
+    require(package.get("platform") == platform, f"package platform must be {platform}")
+    require(package.get("version") == version, f"{platform}: Pak Rat and runtime versions must agree")
+    require(package.get("artifact_name") == artifact_name, f"{platform}: unexpected artifact name")
+    require(package.get("install_name") == "Itch-io.pak", f"{platform}: unexpected install name")
+    require(package.get("runtime_manifest_path") == "pak.json", f"{platform}: unexpected runtime manifest path")
+    require(package.get("package_dir") == f"build/{platform}/package/Itch-io.pak",
+            f"{platform}: unexpected package directory")
+    require(
+        package.get("build_command") == ["make", "package-platform", f"PLATFORM={platform}"],
+        f"{platform}: unexpected package build command",
+    )
+
 # The build scripts stamp their default APP_VERSION into the binary and the
 # packaged pak.json, and the release workflow publishes the notes for the tag.
 for name, pattern in (
@@ -74,23 +93,29 @@ for name, pattern in (
             f"{name} default APP_VERSION must be {version}")
 require((ROOT / "docs" / f"release-notes-v{version}.md").is_file(),
         f"docs/release-notes-v{version}.md is required")
-require(package.get("artifact_name") == "Itch-io.mlp1.pak.zip", "unexpected artifact name")
-require(package.get("install_name") == "Itch-io.pak", "unexpected install name")
-require(package.get("runtime_manifest_path") == "pak.json", "unexpected runtime manifest path")
-require(package.get("package_dir") == "build/mlp1/package/Itch-io.pak", "unexpected package directory")
-require(
-    package.get("build_command") == ["make", "package-platform", "PLATFORM=mlp1"],
-    "unexpected package build command",
-)
 
 require(release_lock.get("schema") == 1, "release-lock.json schema must be 1")
-catastrophe_commit = release_lock.get("catastrophe_commit", "")
-require(
-    isinstance(catastrophe_commit, str) and re.fullmatch(r"[a-f0-9]{40}", catastrophe_commit) is not None,
-    "Catastrophe commit must be a full Git SHA",
-)
-for key in ("mlp1_toolchain_image", "go_image"):
+for key in ("catastrophe_commit", "xylem_catastrophe_commit"):
+    commit = release_lock.get(key, "")
+    require(
+        isinstance(commit, str) and re.fullmatch(r"[a-f0-9]{40}", commit) is not None,
+        f"{key} must be a full Git SHA",
+    )
+for key in ("mlp1_toolchain_image", "xylem_toolchain_image", "go_image"):
     image = release_lock.get(key, "")
     require(isinstance(image, str) and SHA_IMAGE.fullmatch(image) is not None, f"{key} must be digest-pinned")
+
+makefile_text = (ROOT / "Makefile").read_text(encoding="utf-8")
+for var, lock_key in (
+    ("XYLEM_IMAGE", "xylem_toolchain_image"),
+    ("XYLEM_CATASTROPHE_REF", "xylem_catastrophe_commit"),
+):
+    match = re.search(rf"^{var} [?:]= (\S+)$", makefile_text, re.MULTILINE)
+    require(match is not None and match.group(1) == release_lock[lock_key],
+            f"Makefile {var} must match release-lock.json {lock_key}")
+build_sh_text = (ROOT / "scripts/build.sh").read_text(encoding="utf-8")
+build_match = re.search(r"^XYLEM_IMAGE=\$\{XYLEM_IMAGE:-([^}]+)\}$", build_sh_text, re.MULTILINE)
+require(build_match is not None and build_match.group(1) == release_lock["xylem_toolchain_image"],
+        "scripts/build.sh default XYLEM_IMAGE must match release-lock.json xylem_toolchain_image")
 
 print("pakrat-metadata-check: PASS")

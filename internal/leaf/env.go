@@ -39,7 +39,7 @@ func loadEnvironment(getenv getenvFunc) (Environment, error) {
 	value := func(name, fallback string) string { return envValue(getenv, name, fallback) }
 
 	platform := value("PLATFORM", DefaultPlatform)
-	if platform != DefaultPlatform {
+	if !isSupportedPlatform(platform) {
 		return Environment{}, fmt.Errorf("unsupported Leaf platform %q", platform)
 	}
 	primary := cleanPath(value("SDCARD_PATH", defaultPrimaryRoot))
@@ -71,6 +71,10 @@ func loadEnvironment(getenv getenvFunc) (Environment, error) {
 		InternalDataPath: internalDataPath(getenv),
 		Sources:          sources,
 	}, nil
+}
+
+func isSupportedPlatform(platform string) bool {
+	return platform == "mlp1" || platform == "rgdsplus"
 }
 
 func envValue(getenv getenvFunc, name, fallback string) string {

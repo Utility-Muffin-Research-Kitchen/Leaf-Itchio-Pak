@@ -678,7 +678,7 @@ static int catui__draw_transient_text(TTF_Font *font, const char *text,
     SDL_SetTextureAlphaMod(texture, 255);
     SDL_Rect destination = {x, y, width, height};
     SDL_RenderCopy(cat_get_renderer(), texture, NULL, &destination);
-#if defined(PLATFORM_MLP1) && SDL_VERSION_ATLEAST(2, 0, 10)
+#if (defined(PLATFORM_MLP1) || defined(PLATFORM_RGDSPLUS)) && SDL_VERSION_ATLEAST(2, 0, 10)
     SDL_RenderFlush(cat_get_renderer());
 #endif
     SDL_DestroyTexture(texture);
