@@ -85,11 +85,11 @@ network or user data. The earlier Phase 5 proof route was removed when these
 shared fixtures replaced it; its Mac theme/font extremes and physical MLP1
 evidence remain recorded in the workspace plan.
 
-For a finite device proof, stage explicitly through Leaf and run:
+For a finite device proof, stage explicitly through Leaf and run it over SSH:
 
 ```sh
-make -C ../Leaf stage-app APP=Leaf-Itchio-Pak DEVICE=mlp1
-adb shell 'UMRK_ENV_FILE=/mnt/sdcard/.system/leaf/platforms/mlp1/launcher/env.sh \
+make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1/package/Itch-io.pak"
+ssh -i "$LEAF_XYLEM_SSH_KEY" root@10.61.0.1 'UMRK_ENV_FILE=/mnt/sdcard/.system/leaf/platforms/mlp1/launcher/env.sh \
   /mnt/sdcard/Apps/mlp1/Itch-io.pak/launch.sh \
   --cat-fixtures --cat-fixture-page=0 --cat-fixture-frames=1 \
   --cat-fixture-screenshot=/mnt/sdcard/.userdata/mlp1/Itch-io/cat-fixture.png'

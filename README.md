@@ -72,13 +72,17 @@ directory. Restart Leaf's launcher or reboot after a manual install so Jawaka
 rescans Apps. The package requires Jawaka `0.5.5` or newer and rejects
 unsupported platforms.
 
-For developer-only ADB staging from the umbrella workspace:
+To try a build on a unit, stage it over SSH from the sibling `Leaf` checkout:
 
 ```sh
-make -C ../Leaf stage-app APP=Leaf-Itchio-Pak DEVICE=mlp1
+make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1/package/Itch-io.pak"
 ```
 
-This explicit target does not add the app to Leaf's default payload.
+That stages to an MLP1 at `10.61.0.1`. Leaf's README lists the other options,
+such as `XYLEM_HOST` and the SSH key.
+
+Staging doesn't add the app to Leaf's release zips; users install it through
+Pak Rat.
 
 ## Essential controls
 
