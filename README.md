@@ -75,11 +75,12 @@ unsupported platforms.
 To try a build on a unit, stage it over SSH from the sibling `Leaf` checkout:
 
 ```sh
-make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1/package/Itch-io.pak"
+make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1-xylem/package/Itch-io.pak"
 ```
 
-That stages to an MLP1 at `10.61.0.1`. Leaf's README lists the other options,
-such as `XYLEM_HOST` and the SSH key.
+That stages to an MLP1 at `10.61.0.1`. For an RG DS Plus, stage
+`build/rgdsplus-xylem/package/Itch-io.pak` and add `XYLEM_PLATFORM=rgdsplus`.
+Leaf's README lists the other options, such as `XYLEM_HOST` and the SSH key.
 
 Staging doesn't add the app to Leaf's release zips; users install it through
 Pak Rat.
