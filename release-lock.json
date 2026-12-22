@@ -2,5 +2,7 @@
   "schema": 1,
   "catastrophe_commit": "cb2bdffa2c6b51b2fdb49262bc1efeddf87e0db1",
   "mlp1_toolchain_image": "ghcr.io/utility-muffin-research-kitchen/mlp1-toolchain@sha256:66aac16fb8b07e663c9b4d66970f272df195a6eba98dfad8286eabbaa617faf9",
-  "go_image": "docker.io/library/golang@sha256:69a7b9788769bec032d238959b61854e9ae87f57be9029ec04e9885fabf99195"
+  "go_image": "docker.io/library/golang@sha256:69a7b9788769bec032d238959b61854e9ae87f57be9029ec04e9885fabf99195",
+  "xylem_catastrophe_commit": "ecc90d27c0e1552dbb08b477fbbb658441b4e21f",
+  "xylem_toolchain_image": "ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:060271ce8aa5d90043ed1b753da5c76e459d2fbd28628a4bfa96e0ae7eff40e7"
 }

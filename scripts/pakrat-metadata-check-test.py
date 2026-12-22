@@ -90,4 +90,18 @@ with tempfile.TemporaryDirectory(prefix="pakrat-metadata-check-") as tmp:
     (unnoted / "docs" / f"release-notes-v{VERSION}.md").unlink()
     expect_failure(unnoted, "missing release notes", f"release-notes-v{VERSION}.md")
 
+    unpinned_xylem = fixture(tmp_path, "unpinned-xylem-image")
+    lock_path = unpinned_xylem / "release-lock.json"
+    lock_data = json.loads(lock_path.read_text(encoding="utf-8"))
+    lock_data["xylem_toolchain_image"] = "ghcr.io/utility-muffin-research-kitchen/xylem-toolchain:latest"
+    lock_path.write_text(json.dumps(lock_data, indent=2) + "\n", encoding="utf-8")
+    expect_failure(unpinned_xylem, "unpinned xylem image", "xylem_toolchain_image")
+
+    missing_xylem = fixture(tmp_path, "missing-xylem-package")
+    pkg_path = missing_xylem / "pakrat.json"
+    pkg_data = json.loads(pkg_path.read_text(encoding="utf-8"))
+    pkg_data["leaf"]["packages"] = pkg_data["leaf"]["packages"][:1]
+    pkg_path.write_text(json.dumps(pkg_data, indent=2) + "\n", encoding="utf-8")
+    expect_failure(missing_xylem, "missing xylem package", "Leaf packages")
+
 print("pakrat-metadata-check-test: PASS")

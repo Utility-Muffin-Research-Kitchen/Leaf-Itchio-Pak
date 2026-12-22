@@ -98,6 +98,7 @@ def main() -> None:
     parser.add_argument("--version", required=True)
     parser.add_argument("--min-jawaka-version", required=True)
     parser.add_argument("--toolchain-image", required=True)
+    parser.add_argument("--platform", default="mlp1", choices=("mlp1", "mlp1-xylem", "rgdsplus-xylem"))
     args = parser.parse_args()
 
     package = args.package.resolve()
@@ -127,7 +128,7 @@ def main() -> None:
     expected_manifest = {
         "name": "Itch.io",
         "icon": "res/icon.png",
-        "platform": "mlp1",
+        "platform": args.platform,
         "pak_version": args.version,
         "min_jawaka_version": args.min_jawaka_version,
         "author": "Carroarmato0 & UMRK",
@@ -160,6 +161,18 @@ def main() -> None:
     for prefix in ("/Users/", "/Volumes/", "/home/"):
         if prefix in launcher_text:
             fail(f"host path leaked into launch.sh: {prefix}")
+    if args.platform.endswith("-xylem"):
+        board = args.platform.removesuffix("-xylem")
+        if "@BOARD@" in launcher_text:
+            fail("launch.sh still contains unstamped @BOARD@ placeholder")
+        if f"PLATFORM=${{PLATFORM:-{board}}}" not in launcher_text:
+            fail(f"launch.sh must default PLATFORM to {board}")
+        for required in (
+            "XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/xylem/xdg}",
+            "WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-1}",
+        ):
+            if required not in launcher_text:
+                fail(f"launch.sh missing Xylem fallback: {required}")
     binary_strings = subprocess.run(["strings", str(binary)], text=True, capture_output=True, check=True).stdout
     repo_text = str(pathlib.Path(__file__).resolve().parent.parent)
     if repo_text in binary_strings or "/Volumes/Storage/UMRK" in binary_strings:

@@ -5,15 +5,40 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 REPO_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 cd "$REPO_DIR"
 
+TARGET_PLATFORM=${1:-mlp1}
 APP_VERSION=${APP_VERSION:-0.2.0}
 MIN_JAWAKA_VERSION=${MIN_JAWAKA_VERSION:-0.5.5}
 WORKSPACE_ROOT=${WORKSPACE_ROOT:-$(CDPATH= cd -- "$REPO_DIR/.." && pwd)}
 CATASTROPHE_DIR=${CATASTROPHE_DIR:-$WORKSPACE_ROOT/Catastrophe}
-PACKAGE_ROOT=build/mlp1/package
-PACKAGE_DIR=$PACKAGE_ROOT/Itch-io.pak
-ARCHIVE=build/mlp1/Itch-io.mlp1.pak.zip
+XYLEM_CATASTROPHE_DIR=${XYLEM_CATASTROPHE_DIR:-$REPO_DIR/build/deps/Catastrophe}
 
-test -x build/mlp1/bin/itchio-pak || { echo "missing MLP1 binary; run make mlp1" >&2; exit 1; }
+case "$TARGET_PLATFORM" in
+    mlp1)
+        BOARD=mlp1
+        CAT_DIR=$CATASTROPHE_DIR
+        ARCHIVE=build/mlp1/Itch-io.mlp1.pak.zip
+        ;;
+    mlp1-xylem)
+        BOARD=mlp1
+        CAT_DIR=$XYLEM_CATASTROPHE_DIR
+        ARCHIVE=dist/Itch-io.mlp1-xylem.pak.zip
+        ;;
+    rgdsplus-xylem)
+        BOARD=rgdsplus
+        CAT_DIR=$XYLEM_CATASTROPHE_DIR
+        ARCHIVE=dist/Itch-io.rgdsplus-xylem.pak.zip
+        ;;
+    *)
+        echo "unsupported Leaf-Itchio-Pak platform: $TARGET_PLATFORM" >&2
+        exit 2
+        ;;
+esac
+
+BINARY="build/$TARGET_PLATFORM/bin/itchio-pak"
+PACKAGE_ROOT="build/$TARGET_PLATFORM/package"
+PACKAGE_DIR="$PACKAGE_ROOT/Itch-io.pak"
+
+test -x "$BINARY" || { echo "missing $TARGET_PLATFORM binary; run make $TARGET_PLATFORM" >&2; exit 1; }
 
 python3 - "$APP_VERSION" "$MIN_JAWAKA_VERSION" <<'PY'
 import json
@@ -28,15 +53,28 @@ if manifest.get("min_jawaka_version") != sys.argv[2]:
 PY
 
 rm -rf "$PACKAGE_ROOT" "$ARCHIVE"
-mkdir -p "$PACKAGE_DIR/bin" "$PACKAGE_DIR/res/fonts" "$PACKAGE_DIR/res/certs" "$PACKAGE_DIR/licenses"
+mkdir -p "$PACKAGE_DIR/bin" "$PACKAGE_DIR/res/fonts" "$PACKAGE_DIR/res/certs" "$PACKAGE_DIR/licenses" "$(dirname -- "$ARCHIVE")"
 
-cp build/mlp1/bin/itchio-pak "$PACKAGE_DIR/bin/itchio-pak"
-cp launch.sh "$PACKAGE_DIR/launch.sh"
-cp pak.json "$PACKAGE_DIR/pak.json"
+cp "$BINARY" "$PACKAGE_DIR/bin/itchio-pak"
+if [ "$TARGET_PLATFORM" = "mlp1" ]; then
+    cp launch.sh "$PACKAGE_DIR/launch.sh"
+    cp pak.json "$PACKAGE_DIR/pak.json"
+else
+    sed "s/@BOARD@/$BOARD/g" launch-xylem.sh > "$PACKAGE_DIR/launch.sh"
+    python3 - "$TARGET_PLATFORM" "$PACKAGE_DIR/pak.json" <<'PY'
+import json
+import pathlib
+import sys
+
+manifest = json.loads(pathlib.Path("pak.json").read_text(encoding="utf-8"))
+manifest["platform"] = sys.argv[1]
+pathlib.Path(sys.argv[2]).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+PY
+fi
 cp pak/res/icon.png "$PACKAGE_DIR/res/icon.png"
 cp assets/ca-certificates.crt "$PACKAGE_DIR/res/certs/ca-certificates.crt"
 cp LICENSE "$PACKAGE_DIR/licenses/LICENSE"
-cp "$CATASTROPHE_DIR/LICENSE" "$PACKAGE_DIR/licenses/Catastrophe-LICENSE"
+cp "$CAT_DIR/LICENSE" "$PACKAGE_DIR/licenses/Catastrophe-LICENSE"
 cp THIRD-PARTY-LICENSES.md "$PACKAGE_DIR/licenses/THIRD-PARTY-LICENSES.md"
 
 for font in font.ttf font_fallback_arabic.ttf font_fallback_devanagari.ttf font_fallback_emoji.ttf font_fallback_hebrew.ttf font_fallback_thai.ttf; do

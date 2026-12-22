@@ -216,6 +216,8 @@ func platformDescription(platform string) string {
 	switch platform {
 	case "mlp1":
 		return "Miniloong Pocket 1"
+	case "rgdsplus":
+		return "Anbernic RG DS Plus"
 	default:
 		return "unknown device"
 	}

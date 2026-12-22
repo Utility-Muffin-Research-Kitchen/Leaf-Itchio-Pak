@@ -3,7 +3,9 @@
 Leaf-Itchio-Pak is UMRK's Leaf-only hard fork of
 [carroarmato0/NextUI-Itchio-Pak](https://github.com/carroarmato0/NextUI-Itchio-Pak).
 It browses itch.io, downloads compatible games and soundtracks, and integrates
-them with the Leaf library. It targets only the Miniloong Pocket 1 (`mlp1`).
+them with the Leaf library. It supports the Miniloong Pocket 1 (`mlp1` on stock
+firmware, `mlp1-xylem` on Leaf 1.0) and the Anbernic RG DS Plus
+(`rgdsplus-xylem` on Leaf 1.0).
 
 This project is unofficial and is not affiliated with or endorsed by itch.io.
 It is an optional app: it is not included in Leaf's default package, staged-app
@@ -50,31 +52,35 @@ Once published:
 2. Find **Itch.io** and install it.
 3. Return to Leaf's Apps list and launch **Itch.io**.
 
-The manual fallback is the immutable `Itch-io.mlp1.pak.zip` attached to the
-[matching GitHub release](https://github.com/Utility-Muffin-Research-Kitchen/Leaf-Itchio-Pak/releases).
-Verify the published SHA-256, extract the archive, and copy its single
-`Itch-io.pak` directory to `Apps/mlp1/` on the Leaf SD card:
+The manual fallback is the archive for your device attached to the
+[matching GitHub release](https://github.com/Utility-Muffin-Research-Kitchen/Leaf-Itchio-Pak/releases)
+(`Itch-io.mlp1.pak.zip`, `Itch-io.mlp1-xylem.pak.zip`, or
+`Itch-io.rgdsplus-xylem.pak.zip`). Verify the published SHA-256, extract the
+archive, and copy its single `Itch-io.pak` directory to `Apps/<board>/` on the
+Leaf SD card:
 
 ```sh
-unzip Itch-io.mlp1.pak.zip
+unzip Itch-io.mlp1-xylem.pak.zip
 rm -rf "$LEAF_SD/Apps/mlp1/Itch-io.pak"
 cp -R Itch-io.pak "$LEAF_SD/Apps/mlp1/"
 ```
 
-`$LEAF_SD` above means the mounted root of the Leaf card, not a device-side
-hardcoded path. App updates do not remove downloads or durable settings because
-those live outside the pak directory. Restart Leaf's launcher or reboot after a
-manual install so Jawaka rescans Apps. The package requires Jawaka `0.5.5` or
-newer and does not support other device/platform folders.
+Replace `mlp1` with `rgdsplus` on the RG DS Plus. `$LEAF_SD` above means the
+mounted root of the Leaf card, not a device-side hardcoded path. App updates do
+not remove downloads or durable settings because those live outside the pak
+directory. Restart Leaf's launcher or reboot after a manual install so Jawaka
+rescans Apps. The package requires Jawaka `0.5.5` or newer and rejects
+unsupported platforms.
 
 To try a build on a unit, stage it over SSH from the sibling `Leaf` checkout:
 
 ```sh
-make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1/package/Itch-io.pak"
+make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1-xylem/package/Itch-io.pak"
 ```
 
-That stages to an MLP1 at `10.61.0.1`. Leaf's README lists the other options,
-such as `XYLEM_HOST` and the SSH key.
+That stages to an MLP1 at `10.61.0.1`. For an RG DS Plus, stage
+`build/rgdsplus-xylem/package/Itch-io.pak` and add `XYLEM_PLATFORM=rgdsplus`.
+Leaf's README lists the other options, such as `XYLEM_HOST` and the SSH key.
 
 Staging doesn't add the app to Leaf's release zips; users install it through
 Pak Rat.
@@ -96,8 +102,9 @@ Pak Rat.
 | Menu | Reserved for Leaf; it does not exit or navigate the app |
 
 Footer hints show the active subset. The standard Catastrophe keyboard is used
-for search. Short/long power-button behavior remains under
-the app's Jawaka-protected Leaf power flow while a transfer is active.
+for search. On stock `mlp1`, short and long power-button presses use the app's
+Jawaka-protected power flow while a transfer is active. On Xylem, Leaf's daemon
+owns sleep and power off, so the app disables its own power key handler.
 
 ## Storage and dual SD cards
 
@@ -215,8 +222,8 @@ redaction applies at both levels.
 ## Build and test
 
 Native macOS work requires Go 1.27 or newer, `pkg-config`, SDL2, SDL2_image,
-SDL2_ttf, and a sibling `../Catastrophe` checkout. The MLP1 lane requires Docker
-or Podman plus the UMRK MLP1 toolchain image.
+SDL2_ttf, and a sibling `../Catastrophe` checkout. Device packages require
+Docker or Podman.
 
 ```sh
 make test
@@ -228,38 +235,39 @@ make run-mac
 make cat-fixture-snapshots
 make cat-main-list-snapshots
 make cat-input-snapshots
+make package-platform PLATFORM=mlp1
+make package-platform PLATFORM=mlp1-xylem
+make package-platform PLATFORM=rgdsplus-xylem
+make dist-pakrat
 make package-smoke
+make package-smoke-xylem
+make package-smoke-all
 ```
 
 `make test` and `make test-race` include the durable Cat-only/remnant audit.
 `make test-native` runs the untagged race suite, which is the only one that
-covers the Catastrophe download flows and workers.
-`CATASTROPHE_DIR`, `MLP1_TOOLCHAIN_IMAGE`, `GO_IMAGE`, and
-`CONTAINER_RUNTIME` may be overridden. Unknown package platforms fail closed.
+covers the Catastrophe download flows and workers. You can override
+`CATASTROPHE_DIR`, `XYLEM_CATASTROPHE_DIR`, `MLP1_TOOLCHAIN_IMAGE`,
+`XYLEM_IMAGE`, `GO_IMAGE`, and `CONTAINER_RUNTIME`. Unknown package platforms
+fail closed.
 
-`make package-mlp1` produces:
-
-```text
-build/mlp1/package/Itch-io.pak/
-  bin/itchio-pak
-  launch.sh
-  pak.json
-  res/icon.png
-  res/fonts/...
-  res/certs/ca-certificates.crt
-  licenses/...
-build/mlp1/Itch-io.mlp1.pak.zip
-```
+Each `make package-platform PLATFORM=<platform>` stages
+`build/<platform>/package/Itch-io.pak/`. Stock `mlp1` writes
+`build/mlp1/Itch-io.mlp1.pak.zip`. The Xylem targets fetch the pinned
+Catastrophe commit into `build/deps/` unless you set `XYLEM_CATASTROPHE_DIR`,
+compile with the pinned `XYLEM_IMAGE`, and write `dist/Itch-io.<platform>.pak.zip`.
+Run `make dist-pakrat` to build all three ZIP archives under `dist/` with
+`dist/SHA256SUMS`.
 
 The archive contains one `Itch-io.pak/` root and only regular FAT32-safe files.
 It excludes source, build caches, user state, debug profiles, and unsupported
 platform libraries.
 
 The root `pakrat.json` is the app-owned Pak Rat submission contract. Release
-builds are locked by `release-lock.json`; a `v0.x` tag runs the digest-pinned
-MLP1 package smoke and creates a draft GitHub Release containing the exact ZIP
-and `SHA256SUMS`. Publishing that draft and adding the production storefront
-row remain manual verification gates.
+builds are locked by `release-lock.json`; a `v0.x` tag runs `package-smoke-all`
+with the digest-pinned images and creates a draft GitHub Release containing all
+three ZIP archives and `SHA256SUMS`. Publishing that draft and adding the
+production storefront row remain manual verification gates.
 
 ## Architecture and provenance
 

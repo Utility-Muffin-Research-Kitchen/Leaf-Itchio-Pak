@@ -25,6 +25,32 @@
           "package-platform",
           "PLATFORM=mlp1"
         ]
+      },
+      {
+        "platform": "mlp1-xylem",
+        "version": "0.2.0",
+        "artifact_name": "Itch-io.mlp1-xylem.pak.zip",
+        "install_name": "Itch-io.pak",
+        "runtime_manifest_path": "pak.json",
+        "package_dir": "build/mlp1-xylem/package/Itch-io.pak",
+        "build_command": [
+          "make",
+          "package-platform",
+          "PLATFORM=mlp1-xylem"
+        ]
+      },
+      {
+        "platform": "rgdsplus-xylem",
+        "version": "0.2.0",
+        "artifact_name": "Itch-io.rgdsplus-xylem.pak.zip",
+        "install_name": "Itch-io.pak",
+        "runtime_manifest_path": "pak.json",
+        "package_dir": "build/rgdsplus-xylem/package/Itch-io.pak",
+        "build_command": [
+          "make",
+          "package-platform",
+          "PLATFORM=rgdsplus-xylem"
+        ]
       }
     ]
   }
