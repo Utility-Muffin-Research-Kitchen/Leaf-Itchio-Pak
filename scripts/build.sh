@@ -53,19 +53,16 @@ build_target_container() {
         mlp1)
             board_define=-DPLATFORM_MLP1
             go_tags=netgo
-            rebuild_flag=-a
             default_gocache=/go-cache/build
             ;;
         mlp1-xylem)
             board_define=-DPLATFORM_MLP1
             go_tags="netgo xylem"
-            rebuild_flag=
             default_gocache=/go-cache/xylem-build
             ;;
         rgdsplus-xylem)
             board_define=-DPLATFORM_RGDSPLUS
             go_tags="netgo xylem"
-            rebuild_flag=
             default_gocache=/go-cache/xylem-build
             ;;
         *)
@@ -96,7 +93,7 @@ build_target_container() {
     mkdir -p "$out_dir" "$GOCACHE" "$GOMODCACHE"
     # shellcheck disable=SC2086
     go build \
-        $rebuild_flag \
+        -a \
         -tags "$go_tags" \
         -trimpath \
         -buildvcs=false \
