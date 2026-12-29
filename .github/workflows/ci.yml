@@ -4,9 +4,16 @@ on:
   push:
   pull_request:
 
+# A new push replaces the checks still running for the previous one; main always
+# finishes
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout Leaf-Itchio-Pak
@@ -27,13 +34,9 @@ jobs:
           go-version: "1.27.1"
 
       - name: Install SDL development libraries
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends \
-            libsdl2-dev \
-            libsdl2-image-dev \
-            libsdl2-ttf-dev \
-            pkg-config
+        uses: ./Leaf-Itchio-Pak/.github/actions/apt-packages
+        with:
+          packages: libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev pkg-config
 
       - name: Build
         working-directory: Leaf-Itchio-Pak
@@ -51,6 +54,7 @@ jobs:
 
   test-xylem:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout Leaf-Itchio-Pak
@@ -84,13 +88,9 @@ jobs:
           go-version: "1.27.1"
 
       - name: Install SDL development libraries
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends \
-            libsdl2-dev \
-            libsdl2-image-dev \
-            libsdl2-ttf-dev \
-            pkg-config
+        uses: ./Leaf-Itchio-Pak/.github/actions/apt-packages
+        with:
+          packages: libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev pkg-config
 
       - name: Build and test with xylem tag
         working-directory: Leaf-Itchio-Pak
@@ -102,6 +102,7 @@ jobs:
 
   package:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout Leaf-Itchio-Pak
