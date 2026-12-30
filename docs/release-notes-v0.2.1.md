@@ -9,7 +9,7 @@ Anbernic RG DS Plus. It is not affiliated with or endorsed by itch.io.
 - On Leaf 1.0 the power button works the way it does everywhere else in Leaf,
   also while a game downloads.
 
-On Leaf 0.14 nothing changes, and Pak Rat keeps offering 0.2.0 there.
+Leaf 0.14 gets no more updates. Pak Rat keeps offering 0.2.0 there.
 
 ## Requirements and installation
 
@@ -23,7 +23,6 @@ On Leaf 0.14 nothing changes, and Pak Rat keeps offering 0.2.0 there.
   | --- | --- | --- |
   | Miniloong Pocket 1, Leaf 1.0 | `Itch-io.mlp1-xylem.pak.zip` | `Apps/mlp1/` |
   | RG DS Plus, Leaf 1.0 | `Itch-io.rgdsplus-xylem.pak.zip` | `Apps/rgdsplus/` |
-  | Miniloong Pocket 1, Leaf 0.14 | `Itch-io.mlp1.pak.zip` | `Apps/mlp1/` |
 
 - This app is optional and is not included in Leaf SD release ZIPs.
 

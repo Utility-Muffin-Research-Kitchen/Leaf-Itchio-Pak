@@ -55,7 +55,6 @@ require(
 )
 
 EXPECTED_PACKAGES = (
-    ("mlp1", "Itch-io.mlp1.pak.zip"),
     ("mlp1-xylem", "Itch-io.mlp1-xylem.pak.zip"),
     ("rgdsplus-xylem", "Itch-io.rgdsplus-xylem.pak.zip"),
 )

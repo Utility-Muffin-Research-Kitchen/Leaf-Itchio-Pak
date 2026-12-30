@@ -54,8 +54,10 @@ Once published:
 
 The manual fallback is the archive for your device attached to the
 [matching GitHub release](https://github.com/Utility-Muffin-Research-Kitchen/Leaf-Itchio-Pak/releases)
-(`Itch-io.mlp1.pak.zip`, `Itch-io.mlp1-xylem.pak.zip`, or
-`Itch-io.rgdsplus-xylem.pak.zip`). Verify the published SHA-256, extract the
+(`Itch-io.mlp1-xylem.pak.zip` for the Miniloong Pocket 1 or
+`Itch-io.rgdsplus-xylem.pak.zip` for the RG DS Plus). Both need Leaf 1.0. Leaf
+0.14 gets no more updates; its last version of Itch.io is
+[0.2.0](https://github.com/Utility-Muffin-Research-Kitchen/Leaf-Itchio-Pak/releases/tag/v0.2.0). Verify the published SHA-256, extract the
 archive, and copy its single `Itch-io.pak` directory to `Apps/<board>/` on the
 Leaf SD card:
 
@@ -256,8 +258,8 @@ Each `make package-platform PLATFORM=<platform>` stages
 `build/mlp1/Itch-io.mlp1.pak.zip`. The Xylem targets fetch the pinned
 Catastrophe commit into `build/deps/` unless you set `XYLEM_CATASTROPHE_DIR`,
 compile with the pinned `XYLEM_IMAGE`, and write `dist/Itch-io.<platform>.pak.zip`.
-Run `make dist-pakrat` to build all three ZIP archives under `dist/` with
-`dist/SHA256SUMS`.
+Run `make dist-pakrat` to build the two ZIP archives of a release under `dist/`
+with `dist/SHA256SUMS`. The stock `mlp1` package is no longer released.
 
 The archive contains one `Itch-io.pak/` root and only regular FAT32-safe files.
 It excludes source, build caches, user state, debug profiles, and unsupported
