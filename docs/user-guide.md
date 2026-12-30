@@ -1,14 +1,17 @@
 # Leaf Itch.io Pak user guide
 
-This guide covers Leaf-Itchio-Pak `0.2.x` on the Miniloong Pocket 1. The app is
+This guide covers Leaf-Itchio-Pak `0.2.x` on the Miniloong Pocket 1 and the
+Anbernic RG DS Plus, with Leaf 1.0. The app is
 unofficial and is not affiliated with or endorsed by itch.io.
 
 ## Availability and installation
 
 Install or update **Itch.io** from Pak Rat. It is never a default Leaf app. If
-Pak Rat is unavailable, download the matching `Itch-io.mlp1.pak.zip` GitHub
-release asset, verify its published SHA-256, and extract its single
-`Itch-io.pak` directory to `Apps/mlp1/` on the Leaf SD card. Do not rename the pak directory or place it in
+Pak Rat is unavailable, download the file for your device from the matching GitHub
+release (`Itch-io.mlp1-xylem.pak.zip` for the Miniloong Pocket 1,
+`Itch-io.rgdsplus-xylem.pak.zip` for the RG DS Plus), verify its published
+SHA-256, and extract its single `Itch-io.pak` directory to `Apps/mlp1/` or
+`Apps/rgdsplus/` on the Leaf SD card. Do not rename the pak directory or place it in
 another platform folder. Jawaka `0.5.5` or newer is required.
 
 ## Browsing

@@ -88,14 +88,13 @@ jobs:
       - name: Build and validate exact packages
         working-directory: Leaf-Itchio-Pak
         env:
-          MLP1_TOOLCHAIN_IMAGE: ${{ steps.release-lock.outputs.mlp1_toolchain }}
           XYLEM_IMAGE: ${{ steps.release-lock.outputs.xylem_toolchain }}
           GO_IMAGE: ${{ steps.release-lock.outputs.go_image }}
           XYLEM_CATASTROPHE_DIR: ${{ github.workspace }}/Catastrophe-xylem
         run: |
           # In one run of make, so the archives released are the ones checked. A
           # second run would build and pack them again.
-          make package-smoke-all dist-pakrat
+          make package-smoke-xylem dist-pakrat
 
       - name: Create draft release
         working-directory: Leaf-Itchio-Pak
@@ -109,7 +108,6 @@ jobs:
           cat "$checksum_file" >>"$notes"
           printf '```\n' >>"$notes"
           gh release create "$GITHUB_REF_NAME" \
-            "dist/Itch-io.mlp1.pak.zip" \
             "dist/Itch-io.mlp1-xylem.pak.zip" \
             "dist/Itch-io.rgdsplus-xylem.pak.zip" \
             "$checksum_file" \

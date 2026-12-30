@@ -140,13 +140,13 @@ package-mlp1-xylem: mlp1-xylem
 package-rgdsplus-xylem: rgdsplus-xylem
 	./scripts/package.sh rgdsplus-xylem
 
-dist-pakrat: package-mlp1 package-mlp1-xylem package-rgdsplus-xylem
+# What a release publishes. The stock package is no longer released.
+dist-pakrat: package-mlp1-xylem package-rgdsplus-xylem
 	@mkdir -p dist
-	@cp build/mlp1/Itch-io.mlp1.pak.zip dist/Itch-io.mlp1.pak.zip
 	@(cd dist && if command -v sha256sum >/dev/null 2>&1; then \
-		sha256sum Itch-io.mlp1.pak.zip Itch-io.mlp1-xylem.pak.zip Itch-io.rgdsplus-xylem.pak.zip; \
+		sha256sum Itch-io.mlp1-xylem.pak.zip Itch-io.rgdsplus-xylem.pak.zip; \
 	else \
-		shasum -a 256 Itch-io.mlp1.pak.zip Itch-io.mlp1-xylem.pak.zip Itch-io.rgdsplus-xylem.pak.zip; \
+		shasum -a 256 Itch-io.mlp1-xylem.pak.zip Itch-io.rgdsplus-xylem.pak.zip; \
 	fi) | tee dist/SHA256SUMS
 
 package-smoke: package-mlp1
